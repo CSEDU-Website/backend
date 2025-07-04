@@ -33,7 +33,7 @@ end
 # Unset irrelevant variables.
 deactivate nondestructive
 
-set -gx VIRTUAL_ENV /home/faiak/Desktop/Projects/Web/CSEDU-WEBSITE/backend/venv
+set -gx VIRTUAL_ENV '/home/faiak/Downloads/csedu_backend /venv'
 
 set -gx _OLD_VIRTUAL_PATH $PATH
 set -gx PATH "$VIRTUAL_ENV/"bin $PATH

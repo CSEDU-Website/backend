@@ -1,4 +1,6 @@
-#!/home/faiak/Desktop/Projects/Web/CSEDU-WEBSITE/backend/venv/bin/python3
+#!/bin/sh
+'''exec' "/home/faiak/Downloads/csedu_backend /venv/bin/python3" "$0" "$@"
+' '''
 # -*- coding: utf-8 -*-
 import re
 import sys
