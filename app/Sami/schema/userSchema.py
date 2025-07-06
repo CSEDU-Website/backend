@@ -5,6 +5,7 @@ class UserCreate(BaseModel):
     email: EmailStr
     password: str
     role: Literal["student", "teacher", "admin"]  # ✅ New required role field
+    batch: int | None = None  # Optional for students
 
 class UserLogin(BaseModel):
     email: EmailStr

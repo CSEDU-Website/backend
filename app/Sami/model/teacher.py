@@ -11,7 +11,6 @@ class Teacher(Base):
     # Core Info
     first_name = Column(String(100))
     last_name = Column(String(100))
-    username = Column(String(100), unique=True)
     department = Column(String(255))
     phone = Column(String(20))
     work = Column(String(255))  # title or position
