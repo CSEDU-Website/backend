@@ -18,12 +18,12 @@ class UpdateStudentSchema(BaseModel):
 
 class StudentSchema(BaseModel):
     id: int
-    first_name: str = Field(..., max_length=100)
-    last_name: str = Field(..., max_length=100)
+    first_name: Optional[str] = Field(None, max_length=100)
+    last_name: Optional[str] = Field(None, max_length=100)
     phone: Optional[str] = Field(None, max_length=20)
     bio: Optional[str] = Field(None, max_length=500)
-    batch: int  # e.g., "27"
-    profile_image: Optional[str] = Field(None, max_length=255)  # image URL or file path
+    batch: int
+    profile_image: Optional[str] = Field(None, max_length=255)
 
     class Config:
         orm_mode = True

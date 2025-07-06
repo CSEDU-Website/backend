@@ -3,9 +3,11 @@ from typing import Optional
 
 class CourseCreate(BaseModel):
     title: str
-    code: str
     description: Optional[str] = None
     other_links: Optional[str] = None
+    semester: str
+    batch: int
+    type: str
     image_url: Optional[str] = None
     teacher_id: int
 

@@ -26,7 +26,6 @@ class Course(Base):
     type = Column(Enum("Theory", "Lab", name="course_type"), nullable=False)
     
     
-    
     image_url = Column(String(255))  # Optional image
     teacher_id = Column(Integer, ForeignKey("teachers.id"), nullable=False)
     running = Column(Boolean, default=True)
