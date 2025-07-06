@@ -18,3 +18,9 @@ class UserResponse(BaseModel):
 
     class Config:
         from_attributes = True  # for Pydantic v2
+        
+        
+class UserPasswordChange(BaseModel):
+    email: str
+    old_pass: str
+    new_pass: str
