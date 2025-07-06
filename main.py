@@ -22,7 +22,11 @@ from app.Sami.model.submission import Submission
 from app.Sami.model.activity_log import ActivityLog
 from app.Sami.model.schedule import Schedule
 from app.Sami.model.research_paper import ResearchPaper
-
+from app.Faiak.model.equipment import Equipment, StudentEquipment
+from app.Faiak.model.student import Student
+from app.Faiak.model.exam import Exam
+from app.Faiak.model.notice import Notice
+from app.Faiak.model.missingClassOnMonth import MissingClassOnMonth
 
 
 # Create the tables
@@ -40,5 +44,14 @@ app.include_router(userApi.router)
 app.include_router(teacherDashboardApi.router)
 app.include_router(teacherProfileApi.router)
 app.include_router(courseApi.router)
+
+
+from app.Faiak.api import StudentDashboardApi, StudentSettingsApi, StudentAssignmentApi, StudentMyClassesApi\
+    
+
+app.include_router(StudentDashboardApi.router)
+app.include_router(StudentSettingsApi.router)
+app.include_router(StudentAssignmentApi.router)
+app.include_router(StudentMyClassesApi.router)
 
 
