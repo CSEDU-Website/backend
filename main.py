@@ -29,6 +29,7 @@ from app.Faiak.model.notice import Notice
 from app.Faiak.model.missingClassOnMonth import MissingClassOnMonth
 
 
+
 # Create the tables
 Base.metadata.create_all(bind=engine)
 
@@ -46,12 +47,12 @@ app.include_router(teacherProfileApi.router)
 app.include_router(courseApi.router)
 
 
-from app.Faiak.api import StudentDashboardApi, StudentSettingsApi, StudentAssignmentApi, StudentMyClassesApi\
-    
+from app.Faiak.api import StudentDashboardApi, StudentSettingsApi, StudentAssignmentApi, StudentMyClassesApi, TeacherMyClassesApi    
 
 app.include_router(StudentDashboardApi.router)
 app.include_router(StudentSettingsApi.router)
 app.include_router(StudentAssignmentApi.router)
 app.include_router(StudentMyClassesApi.router)
+app.include_router(TeacherMyClassesApi.router)
 
 

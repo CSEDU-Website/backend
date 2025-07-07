@@ -66,7 +66,7 @@ def update_student_profile(student_id: int, student_data: UpdateStudentSchema, d
         student.profile_image = student_data.profile_image
         
     # Commit the changes to the database
-    db.add(student)
+    # db.add(student)
     db.commit()
     db.refresh(student)
     
