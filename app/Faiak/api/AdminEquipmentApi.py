@@ -24,7 +24,7 @@ def get_db():
         
         
 @router.post("/create", response_model=EquipmentOut)
-def create_equipment(equipment: EquipmentCreate, db: Session):
+def create_equipment(equipment: EquipmentCreate, db: Session = Depends(get_db) ):
     new_equipment = Equipment(
         name=equipment.name,
         description=equipment.description,
@@ -43,7 +43,7 @@ def create_equipment(equipment: EquipmentCreate, db: Session):
     )
 
 @router.put("/edit", response_model=EquipmentOut)
-def edit_equipment(equipment_id: int, update_data: EquipmentUpdate, db: Session):
+def edit_equipment(equipment_id: int, update_data: EquipmentUpdate, db: Session = Depends(get_db)):
     equipment = db.query(Equipment).filter(Equipment.id == equipment_id).first()
     if not equipment:
         raise HTTPException(status_code=404, detail="Equipment not found")
@@ -70,7 +70,7 @@ def edit_equipment(equipment_id: int, update_data: EquipmentUpdate, db: Session)
 
 
 @router.delete("/delete", response_model=dict)
-def delete_equipment(equipment_id: int, db: Session):
+def delete_equipment(equipment_id: int, db: Session = Depends(get_db)):
     equipment = db.query(Equipment).filter(Equipment.id == equipment_id).first()
     if not equipment:
         raise HTTPException(status_code=404, detail="Equipment not found")

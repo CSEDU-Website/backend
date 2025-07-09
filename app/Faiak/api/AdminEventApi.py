@@ -4,10 +4,10 @@ from app.core.database import SessionLocal
 from typing import List
 from datetime import datetime
 
-from app.Faiak.model.event import Event,Team, TeamMember, Participation
+from app.Faiak.model.event import Event
 from app.Faiak.model.student import Student
 
-from app.Faiak.schema.adminEventSchema import EventCreate, EventOut, EventUpdate, TeamWithMembersOut, StudentBasicOut, EventParticipantsOut
+from app.Faiak.schema.adminEventSchema import EventCreate, EventOut, EventUpdate
 
 router = APIRouter(
     prefix="/admin/events",

@@ -47,12 +47,22 @@ app.include_router(teacherProfileApi.router)
 app.include_router(courseApi.router)
 
 
-from app.Faiak.api import StudentDashboardApi, StudentSettingsApi, StudentAssignmentApi, StudentMyClassesApi, TeacherMyClassesApi    
+from app.Faiak.api import StudentDashboardApi, StudentSettingsApi, StudentAssignmentApi, StudentMyClassesApi, TeacherMyClassesApi ,AdminEquipmentApi, AdminEventApi
+from app.Faiak.api import AdminNoticeApi, StudentEquipmentApi, StudentEventApi, UtilityApi
 
 app.include_router(StudentDashboardApi.router)
+app.include_router(StudentEquipmentApi.router)
+app.include_router(StudentEventApi.router)
 app.include_router(StudentSettingsApi.router)
 app.include_router(StudentAssignmentApi.router)
 app.include_router(StudentMyClassesApi.router)
 app.include_router(TeacherMyClassesApi.router)
+app.include_router(AdminEquipmentApi.router)
+app.include_router(AdminEventApi.router)
+app.include_router(AdminNoticeApi.router)
+
+app.include_router(UtilityApi.router)
+
+
 
 
