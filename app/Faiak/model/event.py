@@ -1,8 +1,7 @@
 from sqlalchemy import Column, Integer, String, DateTime, ForeignKey,Text
 from sqlalchemy.orm import relationship
 from app.core.database import Base
-from sqlalchemy import Enum
-from sqlalchemy import UniqueConstraint
+
 
 
 
