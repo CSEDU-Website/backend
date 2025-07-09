@@ -17,4 +17,4 @@ class Exam(Base):
     type = Column(Enum("Midterm", "Final", "Quiz", name="exam_type"), nullable=False)  # Enum-like behavior for exam type
     course_id = Column(Integer, ForeignKey('courses.id'), nullable=False)
 
-    course = relationship("Course", back_populates="exams")
+    course = relationship("Course", back_populates="exams") # PROBLEM HERE

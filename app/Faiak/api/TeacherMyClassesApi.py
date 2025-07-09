@@ -146,7 +146,7 @@ def list_assignments_in_desc(course_id: int, teacher_id: int, db: Session = Depe
     return my_assignments
 
 
-@router.get("/assignments/get/{assignment_id}", response_model=List[AssignmentOut])
+@router.get("/assignments/get/{assignment_id}", response_model=AssignmentOut)
 def get_assignment_by_id(assignment_id: int, db: Session = Depends(get_db)):
 
     assignment = db.query(Assignment).filter(Assignment.id == assignment_id).first()
