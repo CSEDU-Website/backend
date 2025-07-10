@@ -12,7 +12,7 @@ from app.Sami.model.assignment import Assignment
 from app.Sami.model.submission import Submission
 
 from app.Faiak.schema.studentsMyCourseSchema import MyCourse
-from app.Faiak.schema.StudentAssignmentSchema import AssignmentOut, SubmissionCreate, SubmissionOut, SubmissionUpdate
+from app.Faiak.schema.studentAssignmentSchema import AssignmentOut, SubmissionCreate, SubmissionOut, SubmissionUpdate, AssignmentSchema, SubmissionSchema
 
 
 router = APIRouter(prefix="/v1/student/courses", tags=["Student My Classes"])
