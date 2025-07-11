@@ -24,6 +24,8 @@ from app.Sami.model.schedule import Schedule
 from app.Sami.model.research_paper import ResearchPaper
 from app.Sami.model.meeting import Meeting
 from app.Sami.model.rsvp import RSVP
+from app.Sami.model.finance_event import FinanceEvent
+from app.Sami.model.student_payment import StudentPayment
 
 
 
@@ -39,10 +41,11 @@ from app.Sami.api import teacherDashboardApi
 from app.Sami.api import teacherProfileApi
 from app.Sami.api import courseApi
 from app.Sami.api import meetingApi
+from app.Sami.api import financeApi
 app.include_router(userApi.router)
 app.include_router(teacherDashboardApi.router)
 app.include_router(teacherProfileApi.router)
 app.include_router(courseApi.router)
 app.include_router(meetingApi.router)
-
+app.include_router(financeApi.router)
 
