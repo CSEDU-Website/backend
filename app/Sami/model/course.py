@@ -16,7 +16,7 @@ class Course(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     title = Column(String(255), nullable=False)
-    code = Column(Text, nullable=False, unique=True)  # Code = passcode
+    code = Column(String(255), nullable=False, unique=True)  # Code = passcode
     description = Column(Text)
     other_links = Column(Text)
     
@@ -32,5 +32,5 @@ class Course(Base):
 
     teacher = relationship("Teacher", back_populates="courses")
     schedules = relationship("Schedule", back_populates="course")
-    exams = relationship("Exam", back_populates="course")
+    # exams = relationship("Exam", back_populates="course")
     students = relationship("Student", back_populates="courses", secondary="student_courses")
