@@ -10,11 +10,10 @@ class Exam(Base):
     __tablename__ = "exams"
     
     id = Column(Integer, primary_key=True)
-    name = Column(String(100), nullable=False)
+    name = Column(String(100), nullable=False) #subject of the exam
     date = Column(DateTime, nullable=False)
     duration = Column(Integer, nullable=False)  # in minutes
+    batch = Column(Integer, nullable=False)
     room = Column(String(50), nullable=True)    # room number or name
-    type = Column(Enum("Midterm", "Final", "Quiz", name="exam_type"), nullable=False)  # Enum-like behavior for exam type
-    course_id = Column(Integer, ForeignKey('courses.id'), nullable=False)
+    type = Column(Enum("Midterm", "Final", name="exam_type"), nullable=False)  # Enum-like behavior for exam type
 
-    course = relationship("Course", back_populates="exams") # PROBLEM HERE
