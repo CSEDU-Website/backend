@@ -13,7 +13,6 @@ from app.Faiak.model.missingClassOnMonth import MissingClassOnMonth
 from app.Faiak.model.notice import Notice
 from app.Sami.model.course import Course
 from app.Sami.model.assignment import Assignment
-from app.Faiak.model.exam import Exam
 
 
 from app.Faiak.schema.studentDashboardSchema import StudentInfo, StudentTodaysClass, StudentNotice, StudentMissingClass,StudentUpcomingTest
@@ -71,17 +70,7 @@ def get_student_info(student_id: int, db: Session = Depends(get_db)):
         .count()
     )
     
-    num_quizzes_today = (
-        db.query(Exam)
-        .join(Exam.course)
-        .join(Course.students)
-        .filter(
-            Student.id == student_id,
-            Exam.type == "Quiz",
-            func.date(Exam.date) == date.today()  # Compare only the date part
-        )
-        .count()
-    )
+
 
 
     # Fetching student information
@@ -89,7 +78,6 @@ def get_student_info(student_id: int, db: Session = Depends(get_db)):
         num_classes_today=num_theory_classes_today,
         num_assignments_remaining_today=num_assignments_due_today,
         num_labs_today=num_labs_today,
-        num_quizzes_today=num_quizzes_today
     )
     
     print(f"student info : \n{student_info}")

@@ -1,6 +1,9 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from fastapi.staticfiles import StaticFiles
+import os
+from app.core.config import settings  
 
 
 app = FastAPI()
@@ -10,6 +13,14 @@ app.add_middleware(
     allow_origins=["*"],  # Adjust as needed
     allow_methods=["*"],
     allow_headers=["*"],
+)
+
+
+
+app.mount(
+    "/resources",
+    StaticFiles(directory=settings.resource_hub),  
+    name="resources",
 )
 
 
