@@ -165,8 +165,8 @@ def get_specific_event(event_id: int, db: Session = Depends(get_db)):
 
 
 @router.get("/all", response_model=List[EventOut])
-def get_upmcoming_events(db: Session = Depends(get_db)):
-    events = db.query(Event).order_by(Event.date.asc()).all()
+def get_all_events(db: Session = Depends(get_db)):
+    events = db.query(Event).order_by(Event.start_date.asc()).all()
     
     my_events = []
     for event in events:
