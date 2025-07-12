@@ -8,7 +8,7 @@ class Settings(BaseSettings):
     resource_hub: str = Field(..., alias="RESOURCE_HUB")  # <-- Add this line
 
     class Config:
-        env_file = os.path.join(os.path.dirname(__file__), ".env")
+        env_file = ".env"
         # extra = "forbid"  # Optional: Prevents loading any extra fields
 
 settings = Settings()
