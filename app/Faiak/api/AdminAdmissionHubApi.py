@@ -29,7 +29,7 @@ def list_admission_forms(db: Session = Depends(get_db)):
     return db.query(AdmissionForm).order_by(desc(AdmissionForm.form_given_on)).all()
 
 
-@router.delete("/delete/{form_id}", response_model=dict, status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/delete/{form_id}", response_model=dict)
 def delete_admission_form(form_id: int, db: Session = Depends(get_db)):
     form = db.query(AdmissionForm).filter(AdmissionForm.id == form_id).first()
     if not form:
