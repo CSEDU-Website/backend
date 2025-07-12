@@ -8,7 +8,7 @@ class StudentInfo(BaseModel):
     num_classes_today: int
     num_assignments_remaining_today: int
     num_labs_today : int
-    num_quizzes_today: int
+
     
     
 
@@ -16,7 +16,7 @@ class StudentTodaysClass(BaseModel):
     class_id: int
     course_title: str
     course_code: str
-    time: str  # e.g., "10:00 AM - 11:30 AM"
+    time: str  # e.g., "10:00 AM"
     type: str  # e.g., "Theory", "Lab"
     
 
@@ -33,10 +33,8 @@ class StudentUpcomingTest(BaseModel):
     date: str  # ISO format date string
     duration: int  # in minutes
     room: str
-    type: str  # "Midterm", "Final", "Quiz"
-    course_id: int
-    course_title: str
-    course_code: str
+    type: str  # "Midterm", "Final"
+ 
     
     
 class StudentMissingClass(BaseModel):
