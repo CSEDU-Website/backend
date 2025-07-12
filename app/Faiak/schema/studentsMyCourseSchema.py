@@ -2,6 +2,11 @@ from pydantic import BaseModel, Field
 from typing import List, Optional
 
 
+class MySchedule(BaseModel):
+    day: str
+    start_time: str
+
+
 
 class MyCourse(BaseModel):
     id: int
@@ -13,6 +18,7 @@ class MyCourse(BaseModel):
     type: str = Field(..., max_length=50)  # e.g., "Theory", "Lab"
     image_url: Optional[str] = Field(None, max_length=255)  # Optional image
     running: bool
+    schedules : List[MySchedule]
 
     class Config:
-        orm_mode = True
+        from_attributes = True

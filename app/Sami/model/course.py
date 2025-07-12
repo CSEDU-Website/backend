@@ -31,6 +31,6 @@ class Course(Base):
     running = Column(Boolean, default=True)
 
     teacher = relationship("Teacher", back_populates="courses")
-    schedules = relationship("Schedule", back_populates="course")
+    schedules = relationship("Schedule", back_populates="course", cascade="all, delete-orphan")
     # exams = relationship("Exam", back_populates="course")
     students = relationship("Student", back_populates="courses", secondary="student_courses")

@@ -1,5 +1,10 @@
 from pydantic import BaseModel
-from typing import Optional
+from typing import Optional, List
+
+class ScheduleCreate(BaseModel):
+    day: str
+    start_time: str
+
 
 class CourseCreate(BaseModel):
     title: str
@@ -10,6 +15,7 @@ class CourseCreate(BaseModel):
     type: str
     image_url: Optional[str] = None
     teacher_id: int
+    schedules: List[ScheduleCreate] 
 
 class CourseResponse(BaseModel):
     id: int
@@ -20,6 +26,7 @@ class CourseResponse(BaseModel):
     image_url: Optional[str]
     teacher_id: int
     running: bool
+    schedules: List[ScheduleCreate]
 
     class Config:
-        orm_mode = True
+        from_attributes = True

@@ -5,6 +5,7 @@ import shutil, random
 
 from app.core.database import get_db
 from app.Sami.model.course import Course
+from app.Sami.model.schedule import Schedule
 from app.Sami.schema.course import CourseResponse, CourseCreate
 
 
@@ -45,6 +46,9 @@ def create_course(courseCreate: CourseCreate, db: Session = Depends(get_db)):
     if courseCreate.type not in ["Theory", "Lab"]:
         raise HTTPException(status_code=404, detail=f"invalid coursetype {courseCreate.type}")
     
+    if len(courseCreate.schedules)==0 or courseCreate.schedules is None:
+        raise HTTPException(status_code=404, detail=f"provide schedules")
+    
     if courseCreate.image_url is None:
         #randomly choose one from the covers used by google classrooms
         courseCreate.image_url = random.choice(default_covers)
@@ -68,6 +72,19 @@ def create_course(courseCreate: CourseCreate, db: Session = Depends(get_db)):
     db.refresh(course)
     
     print(f"created course : {course}")
+    
+    
+    # Create schedules linked to the course
+    for sched in courseCreate.schedules:
+        schedule = Schedule(
+            course_id=course.id,
+            day=sched.day,
+            start_time=sched.start_time,
+            teacher_id=course.teacher_id  # or from input if different
+        )
+        db.add(schedule)
+
+    db.commit()
     
     return {"message" : "Course created Successfully"}
 
