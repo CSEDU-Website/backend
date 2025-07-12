@@ -22,7 +22,6 @@ class Student(Base):
     user = relationship("User", back_populates="student")
     courses = relationship("Course", back_populates="students", secondary="student_courses", cascade="all, delete")
     assignments = relationship("Assignment", secondary="student_assignments", back_populates="students")
-    schedules = relationship("Schedule", secondary="student_schedules", back_populates="students")
     equipment_orders = relationship("StudentEquipment", back_populates="student", cascade="all, delete-orphan")
     submissions = relationship("Submission", back_populates="student", cascade="all, delete-orphan")
     missing_classes = relationship("MissingClassOnMonth", back_populates="student", cascade="all, delete-orphan")

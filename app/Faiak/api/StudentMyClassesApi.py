@@ -11,7 +11,7 @@ from app.Sami.model.course import Course
 from app.Sami.model.assignment import Assignment
 from app.Sami.model.submission import Submission
 
-from app.Faiak.schema.studentsMyCourseSchema import MyCourse
+from app.Faiak.schema.studentsMyCourseSchema import MyCourse, MySchedule
 from app.Faiak.schema.studentAssignmentSchema import AssignmentOut, SubmissionCreate, SubmissionOut, SubmissionUpdate, AssignmentSchema, SubmissionSchema
 
 
@@ -160,125 +160,123 @@ def get_assignment_by_id(assignment_id: int, db: Session = Depends(get_db)):
 
 @router.get("/my_classes/{student_id}", response_model=List[MyCourse])
 def get_student_all_my_classes(student_id: int, db: Session = Depends(get_db)):
-    
-    # Check if student exists
     student = db.query(Student).filter(Student.id == student_id).first()
     if not student:
         raise HTTPException(status_code=404, detail="Student not found")
-    
-    # Fetch all courses the student is enrolled in
-    courses = db.query(Schedule).join(Schedule.course)\
-        .options(joinedload(Schedule.course))\
-        .filter(Schedule.students.any(id=student_id)).all()
-    
-    if not courses:
-        return []
-    
-    my_courses = []
-    for schedule in courses:
-        my_courses.append(MyCourse(
-            id=schedule.course.id,
-            title=schedule.course.title,
-            code=schedule.course.code,
-            description=schedule.course.description,
-            type=schedule.course.type,
-            image_url=schedule.course.image_url,
-            semester=schedule.course.semester,
-            batch=schedule.course.batch,
-            running=schedule.course.running
-        ))
-    return my_courses
+
+    courses = student.courses
+
+    return [
+        MyCourse(
+            id=course.id,
+            title=course.title,
+            code=course.code,
+            description=course.description,
+            type=course.type,
+            image_url=course.image_url,
+            semester=course.semester,
+            batch=course.batch,
+            running=course.running,
+            schedules=[
+                MySchedule(
+                    day=s.day,
+                    start_time=s.start_time
+                ) for s in course.schedules
+            ]
+        )
+        for course in courses
+    ]
+
 
 
 @router.get("/get_class/{student_id}/{course_id}", response_model=MyCourse)
 def get_student_class(student_id: int, course_id: int, db: Session = Depends(get_db)):
-    # Check if student exists
     student = db.query(Student).filter(Student.id == student_id).first()
     if not student:
         raise HTTPException(status_code=404, detail="Student not found")
     
-    # Fetch the specific course the student is enrolled in
-    schedule = db.query(Schedule).join(Schedule.course)\
-        .options(joinedload(Schedule.course))\
-        .filter(Schedule.students.any(id=student_id), Schedule.course.id == course_id).first()
-    
-    if not schedule:
+    course = db.query(Course).filter(Course.id == course_id).first()
+    if not course:
         raise HTTPException(status_code=404, detail="Course not found")
     
+    if course not in student.courses:
+        raise HTTPException(status_code=400, detail="Student not enrolled in this course")
+
     return MyCourse(
-        id=schedule.course.id,
-        title=schedule.course.title,
-        code=schedule.course.code,
-        description=schedule.course.description,
-        type=schedule.course.type,
-        image_url=schedule.course.image_url,
-        semester=schedule.course.semester,
-        batch=schedule.course.batch,
-        running=schedule.course.running
+        id=course.id,
+        title=course.title,
+        code=course.code,
+        description=course.description,
+        type=course.type,
+        image_url=course.image_url,
+        semester=course.semester,
+        batch=course.batch,
+        running=course.running,
+        schedules=[
+            MySchedule(
+                day=s.day,
+                start_time=s.start_time
+            ) for s in course.schedules
+        ]
     )
 
 
 @router.get("/enroll_by_code/{student_id}/{course_code}", response_model=MyCourse)
-def enroll_by_code(student_id: int, course_code : str, db: Session = Depends(get_db)):
-    # Check if student exists
+def enroll_by_code(student_id: int, course_code: str, db: Session = Depends(get_db)):
     student = db.query(Student).filter(Student.id == student_id).first()
     if not student:
         raise HTTPException(status_code=404, detail="Student not found")
     
-    # Find the course by code
-    schedule = db.query(Schedule).join(Schedule.course)\
-        .options(joinedload(Schedule.course))\
-        .filter(Schedule.course.code == course_code).first()
-    if not schedule:
+    course = db.query(Course).filter(Course.code == course_code).first()
+    if not course:
         raise HTTPException(status_code=404, detail="Course not found")
     
-    # Check if student is already enrolled
-    if student in schedule.students:
+    if course in student.courses:
         raise HTTPException(status_code=400, detail="Student already enrolled in this course")
-
-    # Enroll the student
-    schedule.students.append(student)
+    
+    student.courses.append(course)
     db.commit()
-    db.refresh(schedule)
+    db.refresh(student)
 
     return MyCourse(
-        id=schedule.course.id,
-        title=schedule.course.title,
-        code=schedule.course.code,
-        description=schedule.course.description,
-        type=schedule.course.type,
-        image_url=schedule.course.image_url,
-        semester=schedule.course.semester,
-        batch=schedule.course.batch,
-        running=schedule.course.running
+        id=course.id,
+        title=course.title,
+        code=course.code,
+        description=course.description,
+        type=course.type,
+        image_url=course.image_url,
+        semester=course.semester,
+        batch=course.batch,
+        running=course.running,
+        schedules=[
+            MySchedule(
+                day=s.day,
+                start_time=s.start_time
+            ) for s in course.schedules
+        ]
     )
-    
+
     
 
 @router.get("/leave_class/{student_id}/{course_id}", response_model=dict)
 def leave_class(student_id: int, course_id: int, db: Session = Depends(get_db)):
-    # Check if student exists
     student = db.query(Student).filter(Student.id == student_id).first()
     if not student:
         raise HTTPException(status_code=404, detail="Student not found")
     
-    # Find the schedule/course
-    schedule = db.query(Schedule).join(Schedule.course)\
-        .options(joinedload(Schedule.course))\
-        .filter(Schedule.course.id == course_id).first()
-    if not schedule:
+    course = db.query(Course).filter(Course.id == course_id).first()
+    if not course:
         raise HTTPException(status_code=404, detail="Course not found")
     
-    # Check if student is enrolled
-    if student not in schedule.students:
+    if course not in student.courses:
         raise HTTPException(status_code=400, detail="Student not enrolled in this course")
     
-    # Remove the student from the course
-    schedule.students.remove(student)
+    student.courses.remove(course)
     db.commit()
-    db.refresh(schedule)
-    
+    db.refresh(student)
+
     return {"detail": "Successfully left the course"}
+
 
 
 

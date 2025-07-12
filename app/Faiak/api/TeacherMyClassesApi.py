@@ -9,10 +9,11 @@ from app.Sami.model.teacher import Teacher
 from app.Sami.model.assignment import Assignment
 from app.Sami.model.submission import Submission
 from app.Faiak.model.student import Student
+from app.Sami.model.schedule import Schedule
 
 
 from app.Sami.schema.course import CourseResponse, CourseCreate
-from app.Faiak.schema.studentsMyCourseSchema import MyCourse
+from app.Faiak.schema.studentsMyCourseSchema import MyCourse , MySchedule
 from app.Faiak.schema.teacherAssignmentSchema import AssignmentCreate, AssignmentOut, SubmissionOut
 
 
@@ -35,8 +36,13 @@ def get_class_by_id(course_id: int, db: Session = Depends(get_db)):
     
     if not course:
         raise HTTPException(status_code=404, detail="Course not found")
-
     
+    
+    my_schd = [
+        MySchedule(day=s.day, start_time=s.start_time)
+        for s in course.schedules
+    ]
+
     return MyCourse(
         id=course.id,
         title=course.title,
@@ -46,7 +52,8 @@ def get_class_by_id(course_id: int, db: Session = Depends(get_db)):
         batch=course.batch,
         type=course.type,
         image_url=course.image_url,
-        running=course.running
+        running=course.running,
+        schedules=my_schd
     )
 
 
@@ -63,11 +70,9 @@ def get_all_my_classes(teacher_id: int, db: Session = Depends(get_db)):
     
     if not courses:
         return []
-    
-    my_courses = []
-    
-    for course in courses:
-        my_courses.append(MyCourse(
+
+    return [
+        MyCourse(
             id=course.id,
             title=course.title,
             code=course.code,
@@ -76,10 +81,14 @@ def get_all_my_classes(teacher_id: int, db: Session = Depends(get_db)):
             batch=course.batch,
             type=course.type,
             image_url=course.image_url,
-            running=course.running
-        ))
-        
-    return my_courses
+            running=course.running,
+            schedules=[
+                MySchedule(day=s.day, start_time=s.start_time)
+                for s in course.schedules
+            ]
+        )
+        for course in courses
+    ]
 
 
 @router.post("/assignments/create", response_model=AssignmentOut)

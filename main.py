@@ -15,6 +15,11 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+print("📂 Loaded RESOURCE_HUB:", settings.resource_hub)
+
+
+print("⚠️ FORCED ENV LOAD:")
+print(settings.model_dump())  # This will show all values
 
 
 app.mount(
