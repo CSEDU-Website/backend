@@ -1,10 +1,11 @@
 from pydantic import BaseModel
 from datetime import datetime
+from typing import Optional
 
 class MeetingCreate(BaseModel):
     title: str
     date_time: datetime
-    meeting_url: str
+    meeting_url: Optional[str] = None
     created_by: int
 
 class MeetingResponse(MeetingCreate):

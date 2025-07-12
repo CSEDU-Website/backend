@@ -11,4 +11,4 @@ class Meeting(Base):
     meeting_url = Column(String(255), nullable=False)
     created_by = Column(Integer)
     is_archived = Column(Boolean, default=False)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=datetime.now())
