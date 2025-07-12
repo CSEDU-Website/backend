@@ -4,8 +4,8 @@ from sqlalchemy import Date, func
 from app.core.database import SessionLocal
 import calendar
 from datetime import timedelta
-from datetime import datetime, date
-
+from datetime import datetime
+from sqlalchemy import cast
 
 from app.Faiak.model.student import Student
 from app.Sami.model.schedule import Schedule
@@ -13,6 +13,7 @@ from app.Faiak.model.missingClassOnMonth import MissingClassOnMonth
 from app.Faiak.model.notice import Notice
 from app.Sami.model.course import Course
 from app.Sami.model.assignment import Assignment
+from app.Faiak.model.exam import Exam
 
 
 from app.Faiak.schema.studentDashboardSchema import StudentInfo, StudentTodaysClass, StudentNotice, StudentMissingClass,StudentUpcomingTest
@@ -33,56 +34,63 @@ def get_db():
         
         
 
+
+
 @router.get("/dashboard/student_info/{student_id}", response_model=StudentInfo)
 def get_student_info(student_id: int, db: Session = Depends(get_db)):
     # Check if student exists
     student = db.query(Student).filter(Student.id == student_id).first()
     if not student:
         raise HTTPException(status_code=404, detail="Student not found")
-    
 
-    num_theory_classes_today = db.query(Schedule).join(Course).filter(
-        Schedule.students.any(id=student_id),
-        Course.type == "Theory",
-        Schedule.day == calendar.day_name[datetime.today().weekday()]
-    ).count()
-    
+    today_name = calendar.day_name[datetime.today().weekday()]
+    today_date = datetime.today().date()
+
+    # Get courses the student is enrolled in
+    student_courses = db.query(Course).filter(Course.students.any(id=student_id)).subquery()
+
+    # Count theory classes scheduled today for enrolled courses
+    num_theory_classes_today = (
+        db.query(Schedule)
+        .join(Course, Schedule.course_id == Course.id)
+        .filter(
+            Schedule.day == today_name,
+            Course.type == "Theory",
+            Course.id.in_(db.query(student_courses.c.id))
+        )
+        .count()
+    )
+
+    # Count lab classes scheduled today for enrolled courses
+    num_labs_today = (
+        db.query(Schedule)
+        .join(Course, Schedule.course_id == Course.id)
+        .filter(
+            Schedule.day == today_name,
+            Course.type == "Lab",
+            Course.id.in_(db.query(student_courses.c.id))
+        )
+        .count()
+    )
+
+    # Count assignments due today
     num_assignments_due_today = (
         db.query(Assignment)
         .join(Assignment.students)
         .filter(
             Student.id == student_id,
             Assignment.due_date != None,
-            Assignment.due_date.cast(Date) == datetime.today().date()
+            cast(Assignment.due_date, Date) == today_date
         )
         .count()
     )
-        
-    
-    num_labs_today = (
-        db.query(Schedule)
-        .join(Course)  # join to Course explicitly
-        .filter(
-            Schedule.students.any(id=student_id),
-            Course.type == "Lab",
-            Schedule.day == calendar.day_name[datetime.today().weekday()]
-        )
-        .count()
-    )
-    
 
-
-
-    # Fetching student information
-    student_info = StudentInfo(
+    return StudentInfo(
         num_classes_today=num_theory_classes_today,
         num_assignments_remaining_today=num_assignments_due_today,
         num_labs_today=num_labs_today,
     )
-    
-    print(f"student info : \n{student_info}")
 
-    return student_info
 
 
 @router.get("/dashboard/todays_classes/{student_id}", response_model=List[StudentTodaysClass])
@@ -91,61 +99,37 @@ def get_todays_classes(student_id: int, db: Session = Depends(get_db)):
     student = db.query(Student).filter(Student.id == student_id).first()
     if not student:
         raise HTTPException(status_code=404, detail="Student not found")
-    
-    # Get today's classes for the student
-    today = calendar.day_name[calendar.datetime.today().weekday()]
-    
-    todays_classes = db.query(Schedule).join(Schedule.course)\
+
+    today = calendar.day_name[datetime.today().weekday()]
+
+    # Get today's classes through courses the student is enrolled in
+    todays_classes = (
+        db.query(Schedule)
+        .join(Schedule.course)
         .filter(
-            Schedule.students.any(id=student_id),
+            Course.students.any(id=student_id),
             Schedule.day == today
-        ).options(joinedload(Schedule.course)).all()
-    
-    if not todays_classes:
-        return []
-    
-    # Convert to response model
-    response = []
-    for schedule in todays_classes:
-        response.append(StudentTodaysClass(
-            class_id=schedule.id,
-            course_title=schedule.course.title,
-            course_code=schedule.course.code,
-            time=schedule.time,
-            type=schedule.course.type
-        ))
-        
+        )
+        .options(joinedload(Schedule.course))
+        .all()
+    )
+
+    # Create response list
+    response = [
+        StudentTodaysClass(
+            class_id=s.id,
+            course_title=s.course.title,
+            course_code=s.course.code,
+            time=s.start_time,
+            type=s.course.type
+        )
+        for s in todays_classes
+    ]
+
     return response
 
 
 
-@router.get("/dashboard/notice/{student_id}", response_model=List[StudentNotice])
-def get_notices(student_id: int, db: Session = Depends(get_db)):
-    # Check if student exists
-    student = db.query(Student).filter(Student.id == student_id).first()
-    if not student:
-        raise HTTPException(status_code=404, detail="Student not found")
-    
-    # Get notices for the student's batch
-    notices = db.query(Notice).filter(
-        (Notice.batch == student.batch) | (Notice.batch.is_(None))
-    ).all()
-    
-    if not notices:
-        return []
-    
-    # Convert to response model
-    response = []
-    for notice in notices:
-        response.append(StudentNotice(
-            id=notice.id,
-            title=notice.title,
-            content=notice.content,
-            batch=notice.batch,
-            date=notice.date.isoformat()  # Convert to ISO format string
-        ))
-        
-    return response
 
 
 @router.get("/dashboard/missing_classes/{student_id}", response_model=List[StudentMissingClass])
@@ -172,44 +156,39 @@ def get_missing_classes(student_id: int, db: Session = Depends(get_db)):
         
     return response
 
+
 @router.get("/dashboard/upcoming_tests/{student_id}", response_model=List[StudentUpcomingTest])
 def get_upcoming_tests(student_id: int, db: Session = Depends(get_db)):
     # Check if student exists
     student = db.query(Student).filter(Student.id == student_id).first()
     if not student:
         raise HTTPException(status_code=404, detail="Student not found")
-    
-    # Get upcoming tests for the student
-    today = calendar.datetime.today().date()
+
+    today = datetime.today().date()
     thirty_days_later = today + timedelta(days=30)
 
-    upcoming_tests = db.query(Schedule).join(Schedule.course).join(Schedule.exams)\
+    # Get the batches this student belongs to
+    student_batch = student.batch
+
+    # Filter exams by batch and upcoming date
+    exams = db.query(Exam)\
         .filter(
-            Schedule.students.any(id=student_id),
-            Schedule.exams.date >= today,
-            Schedule.exams.date <= thirty_days_later
-        ).options(joinedload(Schedule.course)).all()
+            Exam.batch == student_batch,
+            Exam.date >= today,
+            Exam.date <= thirty_days_later
+        ).all()
+
     
-    if not upcoming_tests:
-        return []
-    
-    # Convert to response model
+
     response = []
-    for schedule in upcoming_tests:
-        for exam in schedule.exams:
-            response.append(StudentUpcomingTest(
-                id=exam.id,
-                name=exam.name,
-                date=exam.date.isoformat(),  # Convert to ISO format string
-                duration=exam.duration,
-                room=exam.room,
-                type=exam.type,
-                course_id=schedule.course.id,
-                course_title=schedule.course.title,
-                course_code=schedule.course.code
-            ))
-            
+    for exam in exams: # You might need a proper relation here
+        response.append(StudentUpcomingTest(
+            id=exam.id,
+            name=exam.name,
+            date=exam.date.isoformat(),
+            duration=exam.duration,
+            room=exam.room,
+            type=exam.type,
+        ))
+
     return response
-
-
-
