@@ -15,11 +15,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-print("📂 Loaded RESOURCE_HUB:", settings.resource_hub)
-
-
-print("⚠️ FORCED ENV LOAD:")
-print(settings.model_dump())  # This will show all values
 
 
 app.mount(
@@ -41,12 +36,14 @@ from app.Sami.model.research_paper import ResearchPaper
 from app.Faiak.model.equipment import Equipment, StudentEquipment
 from app.Faiak.model.student import Student
 from app.Faiak.model.exam import Exam
+from app.Faiak.model.event import Event
 from app.Faiak.model.notice import Notice
 from app.Faiak.model.missingClassOnMonth import MissingClassOnMonth
 from app.Sami.model.meeting import Meeting
 from app.Sami.model.rsvp import RSVP
 from app.Sami.model.finance_event import FinanceEvent
 from app.Sami.model.student_payment import StudentPayment
+from app.Faiak.model.admissionform import AdmissionForm
 
 
 
@@ -70,8 +67,8 @@ app.include_router(courseApi.router)
 app.include_router(meetingApi.router)
 app.include_router(financeApi.router)
 
-from app.Faiak.api import StudentDashboardApi, StudentSettingsApi, StudentAssignmentApi, StudentMyClassesApi, TeacherMyClassesApi ,AdminEquipmentApi, AdminEventApi ,StudentNoticeApi
-from app.Faiak.api import AdminNoticeApi, StudentEquipmentApi, StudentEventApi, UtilityApi
+from app.Faiak.api import StudentDashboardApi, StudentSettingsApi, StudentAssignmentApi, StudentMyClassesApi, TeacherMyClassesApi ,AdminEquipmentApi, AdminEventApi
+from app.Faiak.api import AdminNoticeApi, StudentEquipmentApi, StudentEventApi, UtilityApi, AdminAdmissionHubApi, AdminExamApi
 
 app.include_router(StudentDashboardApi.router)
 app.include_router(StudentEquipmentApi.router)
@@ -79,12 +76,12 @@ app.include_router(StudentEventApi.router)
 app.include_router(StudentSettingsApi.router)
 app.include_router(StudentAssignmentApi.router)
 app.include_router(StudentMyClassesApi.router)
-app.include_router(StudentNoticeApi.router)
 app.include_router(TeacherMyClassesApi.router)
 app.include_router(AdminEquipmentApi.router)
 app.include_router(AdminEventApi.router)
 app.include_router(AdminNoticeApi.router)
-
+app.include_router(AdminAdmissionHubApi.router)
+app.include_router(AdminExamApi.router)
 
 app.include_router(UtilityApi.router)
 

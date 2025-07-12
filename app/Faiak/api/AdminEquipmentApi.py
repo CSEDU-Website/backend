@@ -22,6 +22,12 @@ def get_db():
     finally:
         db.close()
         
+
+@router.get("/list", response_model=List[EquipmentOut])
+def list_all_equipment(db: Session = Depends(get_db)):
+    equipments = db.query(Equipment).all()
+    return equipments
+        
         
 @router.post("/create", response_model=EquipmentOut)
 def create_equipment(equipment: EquipmentCreate, db: Session = Depends(get_db) ):
