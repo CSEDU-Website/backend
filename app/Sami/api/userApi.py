@@ -84,7 +84,8 @@ def register(user: UserCreate, db: Session = Depends(get_db)):
         db.add(student)
         db.commit()
     elif new_user.role == "admin":
-        HTTPException(status_code=400, detail="Admin role is not allowed for registration")
+        # HTTPException(status_code=400, detail="Admin role is not allowed for registration")
+        pass
 
     return UserResponse(
         id=new_user.id,
