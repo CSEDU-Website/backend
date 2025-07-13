@@ -74,5 +74,5 @@ def delete_notice(notice_id: int, db: Session = Depends(get_db)):
 
 @router.get("/all", response_model=List[NoticeOut])
 def list_all_notices_in_asc_order(db: Session = Depends(get_db)):
-    notices = db.query(Notice).filter(Notice.date >= datetime.now()).order_by(Notice.date.asc()).all()
+    notices = db.query(Notice).order_by(Notice.date.desc()).all()
     return notices

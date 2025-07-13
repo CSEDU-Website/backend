@@ -26,13 +26,9 @@ def get_db():
 
 
 @router.get("/upcoming", response_model=List[NoticeOut])
-def list_all_upcoming_notices_in_asc_order(db: Session = Depends(get_db), batch: int = None):
-    query = db.query(Notice).filter(Notice.date >= datetime.now())
-
-    if batch is not None:
-        query = query.filter((Notice.batch == batch) | (Notice.batch == None))  # batch-specific or for all
-
-    notices = query.order_by(Notice.date.asc()).all()
+def list_all_upcoming_notices_in_desc_order(db: Session = Depends(get_db)):
+    # Get all upcoming notices - notices are sent to all batches, no filtering needed
+    notices = db.query(Notice).filter(Notice.date >= datetime.now()).order_by(Notice.date.desc()).all()
     return notices
 
 
