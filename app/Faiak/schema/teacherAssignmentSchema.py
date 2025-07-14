@@ -10,7 +10,7 @@ class AssignmentCreate(BaseModel):
     due_date: Optional[datetime] = None
     given_date: datetime
     type: str  # "Homework" or "Resource"
-    file_links: Optional[dict] = None
+    file_links: Optional[List[str]] = None
     course_id:int
     
 class AssignmentOut(BaseModel):
@@ -21,7 +21,7 @@ class AssignmentOut(BaseModel):
     due_date: Optional[datetime] = None
     given_date: datetime
     type: str  # "Homework" or "Resource"
-    file_links: Optional[dict] = None
+    file_links: Optional[List[str]] = None
     course_id:int
     
     
@@ -31,7 +31,7 @@ class SubmissionBase(BaseModel):
     student_id: int
     submitted_at: datetime
     checked: bool
-    file_links: Optional[dict] = None
+    file_links: Optional[List[str]] = None
     marks: Optional[int] = None
 
 class SubmissionOut(SubmissionBase):
@@ -40,7 +40,7 @@ class SubmissionOut(SubmissionBase):
     student_id: int
     submitted_at: datetime
     checked: bool
-    file_links: Optional[dict] = None
+    file_links: Optional[List[str]] = None
     marks: Optional[int] = None
     
     first_name: Optional[str] = Field(None, max_length=100)

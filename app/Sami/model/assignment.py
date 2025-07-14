@@ -3,13 +3,7 @@ from app.core.database import Base
 from sqlalchemy.orm import relationship
 from sqlalchemy import Enum, JSON
 
-# Association table for many-to-many relationship
-student_assignments = Table(
-    "student_assignments",
-    Base.metadata,
-    Column("student_id", Integer, ForeignKey("students.id")),
-    Column("assignment_id", Integer, ForeignKey("assignments.id"))
-)
+
 
 
 class Assignment(Base):
@@ -25,5 +19,4 @@ class Assignment(Base):
     type = Column(Enum("Homework", "Resource", name="assignment_type"), nullable=False)  # Enum-like behavior for assignment type
     file_links = Column(JSON, nullable=True)  
     
-    students = relationship("Student", secondary=student_assignments, back_populates="assignments")
     submissions = relationship("Submission", back_populates="assignment", cascade="all, delete-orphan")

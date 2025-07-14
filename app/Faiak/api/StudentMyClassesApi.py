@@ -57,6 +57,8 @@ def update_submission(sub: SubmissionUpdate,db: Session = Depends(get_db ) ):
 @router.post("/create/submission", response_model=SubmissionOut)
 def add_submission(submissionCreate : SubmissionCreate,  db: Session = Depends(get_db )):
     
+    print(f"submission : {submissionCreate}")
+    
     existing = db.query(Submission).filter(Submission.assignment_id == submissionCreate.assignment_id, Submission.student_id == submissionCreate.student_id).first()
     if existing:
         raise HTTPException(status_code=400, detail="Submission already exists")
@@ -131,7 +133,7 @@ def list_assignments_in_desc(course_id: int, db: Session = Depends(get_db)):
                 given_date = assignment.given_date,
                 due_date = assignment.due_date,
                 type = assignment.type,
-                file_links = assignment.file_links
+                file_links = assignment.file_links if isinstance(assignment.file_links, list) else []
             )
         )
     
@@ -154,7 +156,7 @@ def get_assignment_by_id(assignment_id: int, db: Session = Depends(get_db)):
             given_date = assignment.given_date,
             due_date = assignment.due_date,
             type = assignment.type,
-            file_links = assignment.file_links
+            file_links = assignment.file_links if isinstance(assignment.file_links, list) else []
         )
     
 
