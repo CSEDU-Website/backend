@@ -119,10 +119,14 @@ def get_student_using_userId(user_id:int = Query(...), db: Session = Depends(get
     
     user = db.query(User).filter(User.id == user_id).first()
     
+    print(f"user : {user}")
+    
     if not user:
         raise HTTPException(status_code=400, detail="not a valid user id")
     
     student = db.query(Student).filter(Student.user_id == user.id).first()
+    
+    print(f"student : {student}")
 
     if not student:
         raise HTTPException(status_code=404, detail="Student record not found for this user ID")

@@ -76,11 +76,11 @@ def get_student_info(student_id: int, db: Session = Depends(get_db)):
     # Count assignments due today
     num_assignments_due_today = (
         db.query(Assignment)
-        .join(Assignment.students)
+        .join(Course)
         .filter(
-            Student.id == student_id,
             Assignment.due_date != None,
-            cast(Assignment.due_date, Date) == today_date
+            cast(Assignment.due_date, Date) == today_date,
+            Course.students.any(Student.id == student_id)
         )
         .count()
     )

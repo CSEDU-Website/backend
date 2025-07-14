@@ -1,7 +1,7 @@
 
 from pydantic import BaseModel
 from datetime import datetime
-from typing import Optional, Literal
+from typing import Optional, Literal, List
 
 
 class NoticeCreate(BaseModel):
@@ -11,7 +11,7 @@ class NoticeCreate(BaseModel):
     batch: Optional[int] = None
     date: datetime
     notice_from: Literal["Chairman", "Admin", "Student-Club", "Department", "Central"]
-    attachments: Optional[dict] = None
+    attachments: Optional[List[str]] = None
 
 
 class NoticeOut(BaseModel):
@@ -22,7 +22,7 @@ class NoticeOut(BaseModel):
     batch: Optional[int] = None
     date: datetime
     notice_from: Literal["Chairman", "Admin", "Student-Club", "Department", "Central"]
-    attachments: Optional[dict] = None
+    attachments: Optional[List[str]] = None
 
     class Config:
         orm_mode = True

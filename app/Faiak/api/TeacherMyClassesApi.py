@@ -148,7 +148,7 @@ def list_assignments_in_desc(course_id: int, teacher_id: int, db: Session = Depe
                 given_date = assignment.given_date,
                 due_date = assignment.due_date,
                 type = assignment.type,
-                file_links = assignment.file_links
+                file_links = assignment.file_links if isinstance(assignment.file_links, list) else []
             )
         )
     
@@ -172,7 +172,7 @@ def get_assignment_by_id(assignment_id: int, db: Session = Depends(get_db)):
             given_date = assignment.given_date,
             due_date = assignment.due_date,
             type = assignment.type,
-            file_links = assignment.file_links
+            file_links = assignment.file_links if isinstance(assignment.file_links, list) else []
         )
     
 
@@ -223,7 +223,7 @@ def get_submissions_by_assignment_id(assignment_id: int, db: Session = Depends(g
                 student_id=submission.student_id,
                 submitted_at=submission.submitted_at,
                 checked=submission.checked,
-                file_links=submission.file_links,
+                file_links=submission.file_links if isinstance(submission.file_links, list) else [],
                 marks=submission.marks,
                 
                 first_name=student.first_name,
