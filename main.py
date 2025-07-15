@@ -67,7 +67,7 @@ app.include_router(courseApi.router)
 app.include_router(meetingApi.router)
 app.include_router(financeApi.router)
 
-from app.Faiak.api import StudentDashboardApi, StudentSettingsApi, StudentAssignmentApi, StudentMyClassesApi, TeacherMyClassesApi ,AdminEquipmentApi, AdminEventApi
+from app.Faiak.api import StudentDashboardApi, StudentSettingsApi, StudentAssignmentApi, StudentMyClassesApi, TeacherMyClassesApi, AdminEquipmentApi, AdminEventApi
 from app.Faiak.api import AdminNoticeApi, StudentEquipmentApi, StudentEventApi, UtilityApi, AdminAdmissionHubApi, AdminExamApi, GuestAdmissionHubApi, StudentNoticeApi
 
 app.include_router(StudentDashboardApi.router)
