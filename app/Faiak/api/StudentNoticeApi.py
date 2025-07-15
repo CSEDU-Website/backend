@@ -23,13 +23,42 @@ def get_db():
         db.close()
         
 
+from app.Faiak.model.student import Student
+
+def get_current_student_batch(student_id: int, db: Session):
+    print(student_id)
+    student = db.query(Student).filter(Student.user_id == student_id).first()
+    if not student:
+        raise HTTPException(status_code=404, detail="Student not found")
+    return student.batch
+
+
+
 
 
 @router.get("/upcoming", response_model=List[NoticeOut])
-def list_all_upcoming_notices_in_desc_order(db: Session = Depends(get_db)):
-    # Get all upcoming notices - notices are sent to all batches, no filtering needed
-    notices = db.query(Notice).filter(Notice.date >= datetime.now()).order_by(Notice.date.desc()).all()
+def list_all_upcoming_notices_in_desc_order(
+    student_id: int,  # from query or path
+    db: Session = Depends(get_db)
+):
+    student_batch = get_current_student_batch(student_id, db)
+    print(student_batch)
+    notices = (
+        db.query(Notice)
+        .filter(
+            Notice.date >= datetime.now(),
+            ((Notice.batch == None) | (Notice.batch == student_batch))
+        )
+        .order_by(Notice.date.desc())
+        .all()
+    )
     return notices
+
+# @router.get("/upcoming", response_model=List[NoticeOut])
+# def list_all_upcoming_notices_in_desc_order(db: Session = Depends(get_db)):
+#     # Get all upcoming notices - notices are sent to all batches, no filtering needed
+#     notices = db.query(Notice).filter(Notice.date >= datetime.now()).order_by(Notice.date.desc()).all()
+#     return notices
 
 
 @router.get("/{notice_id}", response_model=NoticeOut)
