@@ -13,7 +13,7 @@ class NoticeOut(BaseModel):
     batch: Optional[int] = None
     date: datetime
     notice_from: Literal["Chairman", "Admin", "Student-Club", "Department", "Central"]
-    attachments: Optional[dict] = None
+    attachments: Optional[list[str]] = None
 
     class Config:
         orm_mode = True
