@@ -53,7 +53,7 @@ def get_teacher_dashboard(teacher_id: int, db: Session = Depends(get_db)):
     for s in schedules:
         course = db.query(Course).filter(Course.id == s.course_id).first()
         if course:
-            today_schedule.append(ScheduleItem(course_title=course.title, day=s.day, time=s.time))
+            today_schedule.append(ScheduleItem(course_title=course.title, day=s.day, time=s.start_time))
 
     return DashboardData(
         assignments_to_check=assignments_to_check,
