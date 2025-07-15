@@ -34,14 +34,7 @@ def list_all_upcoming_notices_in_asc_order(db: Session = Depends(get_db), batch:
     return notices
 
 
-@router.get("/{notice_id}", response_model=NoticeOut)
-def get_specific_notice(notice_id: int, db: Session = Depends(get_db)):
-    notice = db.query(Notice).filter(Notice.id == notice_id).first()
 
-    if not notice:
-        raise HTTPException(status_code=404, detail="Notice not found")
-
-    return notice
 
 
 @router.post("/create", response_model=NoticeOut)
@@ -76,3 +69,14 @@ def delete_notice(notice_id: int, db: Session = Depends(get_db)):
 def list_all_notices_in_asc_order(db: Session = Depends(get_db)):
     notices = db.query(Notice).order_by(Notice.date.desc()).all()
     return notices
+
+
+
+@router.get("/{notice_id}", response_model=NoticeOut)
+def get_specific_notice(notice_id: int, db: Session = Depends(get_db)):
+    notice = db.query(Notice).filter(Notice.id == notice_id).first()
+
+    if not notice:
+        raise HTTPException(status_code=404, detail="Notice not found")
+
+    return notice
