@@ -26,6 +26,8 @@ def list_events(db: Session = Depends(get_db)):
 @router.post("/payments", response_model=StudentPaymentResponse)
 def submit_payment(data: StudentPaymentCreate, db: Session = Depends(get_db)):
     payment = StudentPayment(**data.dict())
+    payment.status = "paid"  # Mark as paid immediately
+    payment.verified_at = datetime.now()  # Set verification time
     db.add(payment)
     db.commit()
     db.refresh(payment)
