@@ -144,7 +144,7 @@ def get_upcoming_events(db: Session = Depends(get_db)):
     return my_events
 
 
-@router.get("/{event_id}", response_model=EventOut)
+@router.get("/get/by-id/{event_id}", response_model=EventOut)
 def get_specific_event(event_id: int, db: Session = Depends(get_db)):
     event = db.query(Event).filter(Event.id == event_id).first()
     if not event:
@@ -164,7 +164,7 @@ def get_specific_event(event_id: int, db: Session = Depends(get_db)):
     )
 
 
-@router.get("/all", response_model=List[EventOut])
+@router.get("/get/all", response_model=List[EventOut])
 def get_all_events(db: Session = Depends(get_db)):
     events = db.query(Event).order_by(Event.start_date.asc()).all()
     
