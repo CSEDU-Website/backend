@@ -61,6 +61,13 @@ def list_all_upcoming_notices_in_desc_order(
 #     return notices
 
 
+@router.get("/all", response_model=List[NoticeOut])
+def list_all_notices(db: Session = Depends(get_db)):
+    """Return only notices meant for all batches (Notice.batch == None), ordered by date descending."""
+    notices = db.query(Notice).filter(Notice.batch == None).order_by(Notice.date.desc()).all()
+    return notices
+
+
 @router.get("/{notice_id}", response_model=NoticeOut)
 def get_specific_notice(notice_id: int, db: Session = Depends(get_db)):
     notice = db.query(Notice).filter(Notice.id == notice_id).first()
