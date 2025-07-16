@@ -4,9 +4,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 import os
 from app.core.config import settings  
+from fastapi.security import HTTPBearer
 
-
-app = FastAPI()
+app = FastAPI(
+    title="Faiak's API",
+    version="1.0",
+    description="CSEDU SERVER",
+)
 
 app.add_middleware(
     CORSMiddleware,
