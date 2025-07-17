@@ -65,6 +65,8 @@ def list_all_upcoming_notices_in_desc_order(
 def list_all_notices(db: Session = Depends(get_db)):
     """Return only notices meant for all batches (Notice.batch == None), ordered by date descending."""
     notices = db.query(Notice).filter(Notice.batch == None).order_by(Notice.date.desc()).all()
+    if not notices:
+        return []
     return notices
 
 
