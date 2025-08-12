@@ -11,12 +11,34 @@ router = APIRouter(prefix="/v1/finance", tags=["Finance"])
 
 @router.post("/events", response_model=FinanceEventResponse)
 def create_event(data: FinanceEventCreate, db: Session = Depends(get_db)):
-    event = FinanceEvent(**data.dict())
+    event = FinanceEvent(**data.model_dump())
     db.add(event)
     db.commit()
     db.refresh(event)
     return event
 
+@router.put("/update/event/{event_id}", response_model=FinanceEventResponse)
+def update_event(event_id: int, data: FinanceEventCreate, db: Session = Depends(get_db)):
+    event = db.query(FinanceEvent).filter(FinanceEvent.id == event_id).first()
+    if not event:
+        raise HTTPException(status_code=404, detail="Event not found")
+    
+    for key, value in data.model_dump().items():
+        setattr(event, key, value)
+    
+    db.commit()
+    db.refresh(event)
+    return event
+    
+@router.delete("/delete/event/{event_id}", status_code=204)
+def delete_event(event_id: int, db: Session = Depends(get_db)):
+    event = db.query(FinanceEvent).filter(FinanceEvent.id == event_id).first()
+    if not event:
+        raise HTTPException(status_code=404, detail="Event not found")
+    
+    db.delete(event)
+    db.commit()
+    return {"message": "Event deleted successfully"}
 
 @router.get("/events", response_model=list[FinanceEventResponse])
 def list_events(db: Session = Depends(get_db)):
